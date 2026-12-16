@@ -8,7 +8,7 @@ See your model, context usage, tokens and rate limits at a glance, right under t
 
 <sub>The top line is this status line. The line below it is Claude Code's own (vim mode, auto mode and background agents).</sub>
 
-- **Works on macOS, Linux and Windows.** Tested on all three on every push.
+- **Works on macOS, Linux and Windows.** Linux and Windows are tested in CI on every push, and macOS was tested by hand.
 - **One small file, no packages.** All it needs is Node.js.
 - **Safe to try.** The installer backs up your settings, and `--uninstall` puts them back.
 
@@ -173,7 +173,7 @@ npm test          # run the tests
 npm run preview   # render the sample input
 ```
 
-The tests run the real script and installer against a temporary config folder, so they never touch your own settings. CI runs them on macOS, Linux and Windows, and also runs the one-line installers with bash, PowerShell 7 and Windows PowerShell 5.1.
+The tests run the real script and installer against a temporary config folder, so they never touch your own settings. CI runs them on Linux and Windows, and also runs the one-line installers with bash, PowerShell 7 and Windows PowerShell 5.1. Run `npm test` yourself to check macOS.
 
 ## License
 
