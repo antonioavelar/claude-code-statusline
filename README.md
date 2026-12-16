@@ -16,15 +16,34 @@ See your model, context usage, tokens and rate limits at a glance, right under t
 
 You need [Node.js](https://nodejs.org) 18 or later. Check with `node --version`.
 
+**macOS and Linux**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.sh | bash
+```
+
+**Windows** (in PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.ps1 | iex
+```
+
+Restart Claude Code and the status line appears.
+
+<details>
+<summary>Prefer to read the code before running it?</summary>
+
+Clone the repo, look around, then run the installer yourself. This works the same in Terminal, PowerShell, CMD and Git Bash:
+
 ```bash
 git clone https://github.com/antonioavelar/claude-code-statusline.git
 cd claude-code-statusline
 node install.mjs
 ```
 
-Restart Claude Code and the status line appears.
+The one-liners above do exactly this, without git: they download `install.mjs` and `statusline-command.mjs` to a temporary folder, run `install.mjs`, and delete the folder.
 
-These commands work the same in Terminal, PowerShell, CMD and Git Bash. No git? Use **Code → Download ZIP** on GitHub, unzip it, and run `node install.mjs` inside the folder.
+</details>
 
 ## What it shows
 
@@ -45,11 +64,28 @@ A segment only appears when Claude Code sends that data, so on some accounts you
 
 ## Installer options
 
+| Option | What it does |
+|---|---|
+| *(none)* | Install |
+| `--force` | Install, replacing a status line you already have |
+| `--uninstall` | Remove it |
+| `--help` | Show the options |
+
+How to pass an option, using `--uninstall` as the example:
+
 ```bash
-node install.mjs              # install
-node install.mjs --force      # install, replacing a status line you already have
-node install.mjs --uninstall  # remove it
-node install.mjs --help       # show these options
+# macOS and Linux
+curl -fsSL https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.sh | bash -s -- --uninstall
+```
+
+```powershell
+# Windows (PowerShell)
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.ps1))) --uninstall
+```
+
+```bash
+# From a clone, on any OS
+node install.mjs --uninstall
 ```
 
 What the installer does:
@@ -59,7 +95,7 @@ What the installer does:
 - Saves a copy of your settings to `settings.json.bak` before changing anything.
 - Leaves a status line you already have alone, unless you pass `--force`.
 
-To update later, run `git pull` and then `node install.mjs` again.
+To update, run the install command again.
 
 ## Install by hand
 
@@ -88,7 +124,7 @@ To update later, run `git pull` and then `node install.mjs` again.
 
 ## Customize
 
-The settings are at the top of `statusline-command.mjs`:
+Edit the installed copy: `~/.claude/statusline-command.mjs`, or `%USERPROFILE%\.claude\statusline-command.mjs` on Windows. The settings are at the top:
 
 ```js
 const BAR_WIDTH = 10;  // number of cells in the context bar
@@ -98,21 +134,29 @@ const DANGER_AT = 90;  // % at which a value turns red
 const COLORS = { model: "\x1b[36m", tokens: "\x1b[90m", ok: "\x1b[32m", ... };
 ```
 
-To hide a segment or change the order, edit `render()` just below them. Then run `node install.mjs` again to copy your version over, and restart Claude Code.
+To hide a segment or change the order, edit `render()` just below them. Save, and the next redraw picks up your changes.
+
+Running the installer again replaces your edited copy with the original, so keep your own version somewhere else if you plan to update.
 
 ## Troubleshooting
 
-**Nothing shows up.** Run the command from your `settings.json` by hand with the sample input. On macOS or Linux:
+**Nothing shows up.** Run the installed script by hand with some test input:
 
 ```bash
-node ~/.claude/statusline-command.mjs < examples/sample-input.json
+# macOS and Linux
+echo '{"model":{"display_name":"Test"}}' | node ~/.claude/statusline-command.mjs
 ```
 
-You should see the status line. If you get `node: command not found`, install Node.js. If it works here but not in Claude Code, check that no other settings file sets its own `statusLine`, such as `.claude/settings.json` or `.claude/settings.local.json` in your project.
+```powershell
+# Windows (PowerShell)
+'{"model":{"display_name":"Test"}}' | node "$env:USERPROFILE\.claude\statusline-command.mjs"
+```
+
+You should see `Test` printed in cyan. If `node` isn't found, install Node.js. If it works here but not in Claude Code, check that no other settings file sets its own `statusLine`, such as `.claude/settings.json` or `.claude/settings.local.json` in your project.
 
 **`Could not read settings.json`.** The file has a JSON error, often a trailing comma or a comment. Fix it and run the installer again.
 
-**It still shows your old status line.** You already had one. Run `node install.mjs --force` to replace it.
+**It still shows your old status line.** You already had one, and the installer doesn't replace it unless you ask. Run it again with `--force` (see [Installer options](#installer-options)).
 
 **The bar looks like boxes or question marks.** Your terminal font is missing the `█` and `░` characters. Switch to a font that has them, such as any [Nerd Font](https://www.nerdfonts.com), Cascadia Code or JetBrains Mono.
 
