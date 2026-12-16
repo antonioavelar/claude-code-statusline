@@ -49,6 +49,28 @@ jobs:
           & ([scriptblock]::Create((Get-Content install.ps1 -Raw))) --uninstall
           if (Select-String -Quiet statusLine "$env:CLAUDE_CONFIG_DIR\settings.json") { throw "statusLine was not removed" }
 
+      - name: One-line installer from the GitHub URL, then run it like Claude Code does
+        if: runner.os == 'Windows' && github.event_name == 'push'
+        shell: pwsh
+        env:
+          STATUSLINE_SOURCE: ""
+        run: |
+          foreach ($ps in 'powershell', 'pwsh') {
+            $env:CLAUDE_CONFIG_DIR = Join-Path $env:RUNNER_TEMP "claude-remote-$ps"
+            & $ps -NoProfile -Command "irm https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.ps1 | iex"
+            $cmd = (Get-Content "$env:CLAUDE_CONFIG_DIR\settings.json" -Raw | ConvertFrom-Json).statusLine.command
+            Write-Host "${ps}: statusLine command = $cmd"
+            foreach ($shell in 'cmd', 'git-bash') {
+              $out = if ($shell -eq 'cmd') {
+                Get-Content examples\sample-input.json -Raw | cmd /c $cmd
+              } else {
+                Get-Content examples\sample-input.json -Raw | & 'C:\Program Files\Git\bin\bash.exe' -c $cmd
+              }
+              Write-Host "${ps} / ${shell}: $out"
+              if ("$out" -notmatch 'Opus 4\.6') { throw "${ps} / ${shell}: status line did not render" }
+            }
+          }
+
       - name: One-line installer (Windows PowerShell 5.1)
         if: runner.os == 'Windows'
         shell: powershell
