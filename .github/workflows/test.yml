@@ -12,6 +12,11 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         node: ["18", "lts/*"]
+        # Free accounts get one macOS runner at a time, and a second queued
+        # macOS job gets cancelled, so macOS runs on one Node version only.
+        exclude:
+          - os: macos-latest
+            node: "18"
     runs-on: ${{ matrix.os }}
     env:
       STATUSLINE_SOURCE: ${{ github.workspace }}

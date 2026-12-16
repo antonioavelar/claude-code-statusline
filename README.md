@@ -173,7 +173,7 @@ npm test          # run the tests
 npm run preview   # render the sample input
 ```
 
-The tests run the real script and installer against a temporary config folder, so they never touch your own settings. CI runs them on macOS, Linux and Windows with Node 18 and the latest LTS.
+The tests run the real script and installer against a temporary config folder, so they never touch your own settings. CI runs them on macOS, Linux and Windows, and also runs the one-line installers with bash, PowerShell 7 and Windows PowerShell 5.1.
 
 ## License
 
