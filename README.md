@@ -71,22 +71,24 @@ A segment only appears when Claude Code sends that data, so on some accounts you
 | `--uninstall` | Remove it |
 | `--help` | Show the options |
 
-How to pass an option, using `--uninstall` as the example:
+If the installer says you already have a different status line, run it with `--force` to replace it:
 
 ```bash
 # macOS and Linux
-curl -fsSL https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.sh | bash -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.sh | bash -s -- --force
 ```
 
 ```powershell
 # Windows (PowerShell)
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.ps1))) --uninstall
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.ps1))) --force
 ```
 
 ```bash
 # From a clone, on any OS
-node install.mjs --uninstall
+node install.mjs --force
 ```
+
+To remove it, run the same command with `--uninstall` instead of `--force`.
 
 What the installer does:
 

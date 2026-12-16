@@ -20,6 +20,7 @@ Usage: node install.mjs [option]
 Installs into $CLAUDE_CONFIG_DIR if set, otherwise ~/.claude.
 `;
 
+const README = "https://github.com/antonioavelar/claude-code-statusline";
 const SCRIPT_NAME = "statusline-command.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const claudeDir = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
@@ -79,9 +80,10 @@ function install(force) {
 
   const existing = settings.statusLine;
   if (existing && !isOurs(existing) && !force) {
-    warn("You already have a different status line, so settings.json was left alone.");
-    console.log(`    ${c.dim("Run again with --force to replace it (your settings are backed up to settings.json.bak).")}`);
-    console.log("");
+    warn("You already have a different status line, so settings.json was left alone:");
+    console.log(`    ${c.dim(existing.command ?? JSON.stringify(existing))}`);
+    console.log(`\n  To replace it, run the installer again with ${c.cyan("--force")}. Your settings are backed up to settings.json.bak first.`);
+    console.log(`  ${c.dim(`How to pass --force: ${README}#installer-options`)}\n`);
     return;
   }
 
@@ -113,7 +115,7 @@ function uninstall() {
     writeSettings(settings);
     ok("Removed statusLine from settings.json");
   } else if (settings.statusLine) {
-    skip("Your statusLine points to a different script, so it was left alone");
+    skip(`Your statusLine runs a different script, so it was left alone: ${c.dim(settings.statusLine.command ?? "")}`);
   } else {
     skip("No statusLine in settings.json");
   }
