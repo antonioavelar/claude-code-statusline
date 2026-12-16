@@ -4,118 +4,117 @@
 
 ![Status Line Preview](preview.png)
 
+Works on **macOS, Linux and Windows**. One file, no packages to install — all it needs is Node.js.
+
 ## Quick Start
 
 ```bash
 git clone https://github.com/antonioavelar/claude-code-statusline.git
 cd claude-code-statusline
-bash install.sh
+node install.mjs
 ```
 
 Restart Claude Code. That's it.
 
+The same three commands work in Terminal, PowerShell, CMD and Git Bash.
+
 ## What You Get
 
 ```
-Opus 4.6 [████░░░░░░ 22%] 45.0k tkns [5h:24% 7d:36%]
+Opus 4.6 [██░░░░░░░░ 22%] 45.0k tkns [5h:24% 7d:36%]
 ```
 
 | Segment | What it tells you |
 |---|---|
 | `Opus 4.6` | Which model is running |
-| `[████░░░░░░ 22%]` | How much of the context window you've used |
-| `45.0k tkns` | Total tokens consumed this session (in + out) |
+| `[██░░░░░░░░ 22%]` | How much of the context window you've used |
+| `45.0k tkns` | Total tokens used this session (input + output) |
 | `[5h:24% 7d:36%]` | How close you are to the 5-hour and 7-day rate limits |
 
-**Colors change as you approach limits** — green when you're fine, yellow when you should be aware, red when you're close to hitting a wall.
+**Colors change as you approach a limit:** green when you're fine, yellow from 70%, red from 90%.
+
+Segments only show up when Claude Code sends the data. The rate limits, for example, only appear on plans that have them.
+
+## Installer Options
+
+```bash
+node install.mjs              # install
+node install.mjs --force      # install, replacing a status line you already have
+node install.mjs --uninstall  # remove it
+```
+
+The installer:
+
+- copies `statusline-command.mjs` into your Claude config folder (`~/.claude`, or `%USERPROFILE%\.claude` on Windows)
+- adds a `statusLine` entry to `settings.json` and keeps your other settings as they are
+- saves your previous settings to `settings.json.bak` before any change
+- leaves an existing status line alone unless you pass `--force`
+- respects `CLAUDE_CONFIG_DIR` if you've set it
 
 ## Manual Install
 
-If you prefer to do it yourself:
+**1. Copy the script** into your Claude config folder:
 
-**1. Copy the script**
+| OS | Destination |
+|---|---|
+| macOS / Linux | `~/.claude/statusline-command.mjs` |
+| Windows | `%USERPROFILE%\.claude\statusline-command.mjs` |
 
-```bash
-cp statusline-command.sh ~/.claude/statusline-command.sh
-chmod +x ~/.claude/statusline-command.sh
-```
-
-**2. Add to `~/.claude/settings.json`**
+**2. Add this to `settings.json`** in the same folder, using the full path to the script:
 
 ```jsonc
-{
-  // ... your existing settings ...
-  "statusLine": {
-    "type": "command",
-    "command": "bash \"$HOME/.claude/statusline-command.sh\""
-  }
+// macOS / Linux
+"statusLine": {
+  "type": "command",
+  "command": "node \"/Users/you/.claude/statusline-command.mjs\""
+}
+
+// Windows (forward slashes are fine)
+"statusLine": {
+  "type": "command",
+  "command": "node \"C:/Users/you/.claude/statusline-command.mjs\""
 }
 ```
 
-**3. Restart Claude Code**
+**3. Restart Claude Code.**
 
 ## Optional: Vim Mode
 
-The screenshot also shows vim-style keybindings (`-- INSERT --` on the input line). To enable that:
+The screenshot also shows vim-style editing (`-- INSERT --` under the input box). That's a separate Claude Code setting, unrelated to this script:
 
 ```jsonc
-{
-  // ... your existing settings ...
-  "editorMode": "vim"
-}
+"editorMode": "vim"
 ```
 
 ## How It Works
 
-Claude Code pipes a JSON object into the status line command on every render. The script reads it with `jq`, extracts the fields it cares about, and prints a formatted string with ANSI colors. No network calls, no dependencies beyond `jq`.
+Every time Claude Code redraws the status line, it starts the command and sends it a JSON object on stdin. The script reads it, picks out the fields above and prints one line with ANSI colors. It makes no network calls and changes nothing on disk. If the input is missing or broken, it prints nothing, so it can't break your session.
 
-<details>
-<summary>Example JSON input from Claude Code</summary>
+Try it without Claude Code:
 
-```json
-{
-  "model": {
-    "display_name": "Opus 4.6"
-  },
-  "context_window": {
-    "used_percentage": 22.0,
-    "total_input_tokens": 40000,
-    "total_output_tokens": 5000
-  },
-  "rate_limits": {
-    "five_hour": {
-      "used_percentage": 24.0
-    },
-    "seven_day": {
-      "used_percentage": 36.0
-    }
-  }
-}
+```bash
+node statusline-command.mjs < examples/sample-input.json
 ```
 
-</details>
+See [`examples/sample-input.json`](examples/sample-input.json) for the fields it uses.
 
-## Customization
+## Customize
 
-The script is intentionally simple — edit `statusline-command.sh` to fit your style:
+Everything is in one short file, `statusline-command.mjs`:
 
-- **Bar width** — change `width=10` in `build_bar()` to make it wider or narrower
-- **Color thresholds** — adjust the `70` / `90` values in `color_for_pct()` to change when yellow and red kick in
-- **Segments** — remove or reorder any `if` block to hide a segment or change the layout
-- **Colors** — swap the ANSI codes (e.g., `\033[36m` for cyan) to your preferred palette
+| Change | Where |
+|---|---|
+| Bar width | `BAR_WIDTH` |
+| When colors turn yellow or red | the `70` / `90` in `colorForPct()` |
+| Which segments show, and in what order | the blocks in `render()` |
+| Colors | the ANSI codes, such as `\x1b[36m` for cyan |
+
+After editing, run the installer again (or copy the file into your Claude config folder yourself) and restart Claude Code.
 
 ## Requirements
 
-- [Claude Code](https://claude.ai/code) with status line support
-- [`jq`](https://jqlang.github.io/jq/) — `brew install jq` / `apt install jq` / `choco install jq`
-
-## Uninstall
-
-```bash
-bash uninstall.sh
-```
-
-Or manually: delete `~/.claude/statusline-command.sh` and remove the `statusLine` key from `~/.claude/settings.json`.
+- [Claude Code](https://claude.ai/code)
+- [Node.js](https://nodejs.org) 18 or later. If you installed Claude Code with `npm`, you already have it. Check with `node --version`.
 
 ## License
 
