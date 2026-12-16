@@ -83,7 +83,7 @@ function install(force) {
     warn("You already have a different status line, so settings.json was left alone:");
     console.log(`    ${c.dim(existing.command ?? JSON.stringify(existing))}`);
     console.log(`\n  To replace it, run the installer again with ${c.cyan("--force")}. Your settings are backed up to settings.json.bak first.`);
-    console.log(`  ${c.dim(`How to pass --force: ${README}#installer-options`)}\n`);
+    console.log(`  ${c.dim(`How to pass --force: ${README}#replace-an-existing-status-line`)}\n`);
     return;
   }
 

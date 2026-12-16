@@ -1,39 +1,43 @@
 # Claude Code Status Line
 
 [![test](https://github.com/antonioavelar/claude-code-statusline/actions/workflows/test.yml/badge.svg)](https://github.com/antonioavelar/claude-code-statusline/actions/workflows/test.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-See your model, context usage, tokens and rate limits at a glance, right under the Claude Code input box.
+A status line for [Claude Code](https://claude.ai/code) that shows your model, how full the context window is, how many tokens you've used, and how close you are to your usage limits.
 
-![Status line preview](preview.png)
+![Three example status lines: green when there's plenty of room, yellow when getting close, red when almost at a limit](preview.svg)
 
-<sub>The top line is this status line. The line below it is Claude Code's own (vim mode, auto mode and background agents).</sub>
-
-- **Works on macOS, Linux and Windows.** Linux and Windows are tested in CI on every push, and macOS was tested by hand.
-- **One small file, no packages.** All it needs is Node.js.
-- **Safe to try.** The installer backs up your settings, and `--uninstall` puts them back.
+- **Warns you early.** Values turn yellow at 70% and red at 90%.
+- **Runs anywhere.** macOS, Linux and Windows. One small file, and all it needs is Node.js.
+- **Safe to try.** It never replaces your settings without asking, backs them up first, and uninstalls cleanly.
 
 ## Install
 
 You need [Node.js](https://nodejs.org) 18 or later. Check with `node --version`.
 
-**macOS and Linux**
+**macOS and Linux** (in Terminal)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.sh | bash
 ```
 
-**Windows** (in PowerShell)
+**Windows** (in PowerShell, not CMD)
 
 ```powershell
 irm https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.ps1 | iex
 ```
 
-Restart Claude Code and the status line appears.
+Then restart Claude Code.
+
+> [!NOTE]
+> Already have a status line? The installer leaves it alone and tells you so. To swap it for this one, see [Replace an existing status line](#replace-an-existing-status-line).
 
 <details>
 <summary>Prefer to read the code before running it?</summary>
 
-Clone the repo, look around, then run the installer yourself. This works the same in Terminal, PowerShell, CMD and Git Bash:
+<br>
+
+The commands above download `install.mjs` and `statusline-command.mjs` to a temporary folder, run `install.mjs`, and delete the folder. To do the same yourself:
 
 ```bash
 git clone https://github.com/antonioavelar/claude-code-statusline.git
@@ -41,7 +45,7 @@ cd claude-code-statusline
 node install.mjs
 ```
 
-The one-liners above do exactly this, without git: they download `install.mjs` and `statusline-command.mjs` to a temporary folder, run `install.mjs`, and delete the folder.
+This works the same in Terminal, PowerShell, CMD and Git Bash. Run `node install.mjs --help` to see the options.
 
 </details>
 
@@ -54,55 +58,119 @@ Opus 4.6 [██░░░░░░░░ 22%] 45.0k tkns [5h:24% 7d:36%]
 | Segment | What it tells you |
 |---|---|
 | `Opus 4.6` | The model you're using |
-| `[██░░░░░░░░ 22%]` | How full the context window is |
+| `[██░░░░░░░░ 22%]` | How full the context window is. When it fills up, Claude Code compacts the conversation. |
 | `45.0k tkns` | Tokens used this session, input and output together |
 | `[5h:24% 7d:36%]` | How much of your 5-hour and 7-day usage limits you've used |
 
-Percentages turn **yellow at 70%** and **red at 90%**, so you notice before you hit a limit.
+Each segment only appears when Claude Code sends that data, so some accounts won't see the usage limits.
 
-A segment only appears when Claude Code sends that data, so on some accounts you won't see the usage limits.
+## Update, replace or remove
 
-## Installer options
+### Update
 
-| Option | What it does |
-|---|---|
-| *(none)* | Install |
-| `--force` | Install, replacing a status line you already have |
-| `--uninstall` | Remove it |
-| `--help` | Show the options |
+Run the [install command](#install) again. This also replaces any changes you made to the script (see [Customize](#customize)).
 
-If the installer says you already have a different status line, run it with `--force` to replace it:
+### Replace an existing status line
+
+Add `--force` to replace a status line you already have. Your current `settings.json` is saved to `settings.json.bak` first.
+
+**macOS and Linux**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.sh | bash -s -- --force
+```
+
+**Windows** (PowerShell)
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.ps1))) --force
+```
+
+### Uninstall
+
+This removes the script and its `statusLine` entry. Your other settings stay as they are.
+
+**macOS and Linux**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.sh | bash -s -- --uninstall
+```
+
+**Windows** (PowerShell)
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.ps1))) --uninstall
+```
+
+From a clone, use `node install.mjs --force` or `node install.mjs --uninstall` instead.
+
+### What the installer changes
+
+- It copies `statusline-command.mjs` into your Claude config folder: `~/.claude`, or `%USERPROFILE%\.claude` on Windows. If you've set `CLAUDE_CONFIG_DIR`, it uses that folder instead.
+- It adds a `statusLine` entry to `settings.json` in that folder, and leaves your other settings as they are.
+- Before changing `settings.json`, it saves a copy as `settings.json.bak`.
+
+## Customize
+
+Edit the installed copy: `~/.claude/statusline-command.mjs`, or `%USERPROFILE%\.claude\statusline-command.mjs` on Windows. The settings are at the top:
+
+```js
+const BAR_WIDTH = 10;  // number of cells in the context bar
+const WARN_AT = 70;    // % at which a value turns yellow
+const DANGER_AT = 90;  // % at which a value turns red
+
+const COLORS = { model: "\x1b[36m", tokens: "\x1b[90m", ok: "\x1b[32m", ... };
+```
+
+To hide a segment or change the order, edit `render()` just below them. Claude Code picks up your changes the next time it redraws the status line, so there's no need to restart.
+
+Updating replaces your edited copy, so save your changes somewhere else first.
+
+## Troubleshooting
+
+**`'irm' is not recognized`**<br>
+You're in CMD. Open PowerShell and run the command there.
+
+**"You already have a different status line"**<br>
+The installer doesn't replace your existing one unless you ask. See [Replace an existing status line](#replace-an-existing-status-line).
+
+**"needs Node.js 18 or later"**<br>
+If you installed Claude Code with its native installer, you may not have Node.js. Install it from [nodejs.org](https://nodejs.org), open a new terminal, and run the install command again.
+
+**"Could not read settings.json"**<br>
+Your `settings.json` has a JSON error, often a trailing comma or a comment. Fix it and run the installer again.
+
+**Nothing shows up in Claude Code**<br>
+First restart Claude Code. If it's still missing, run the script by hand with some test input:
 
 ```bash
 # macOS and Linux
-curl -fsSL https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.sh | bash -s -- --force
+echo '{"model":{"display_name":"Test"}}' | node ~/.claude/statusline-command.mjs
 ```
 
 ```powershell
 # Windows (PowerShell)
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/antonioavelar/claude-code-statusline/main/install.ps1))) --force
+'{"model":{"display_name":"Test"}}' | node "$env:USERPROFILE\.claude\statusline-command.mjs"
 ```
 
-```bash
-# From a clone, on any OS
-node install.mjs --force
-```
+If that prints `Test`, the script works. Check whether your project sets its own `statusLine` in `.claude/settings.json` or `.claude/settings.local.json`, because those override your user settings.
 
-To remove it, run the same command with `--uninstall` instead of `--force`.
+**The bar shows boxes or question marks**<br>
+Your terminal font is missing the `█` and `░` characters. Switch to a font that has them, such as Cascadia Code, JetBrains Mono or any [Nerd Font](https://www.nerdfonts.com).
 
-What the installer does:
+## How it works
 
-- Copies `statusline-command.mjs` into your Claude config folder: `~/.claude`, or `%USERPROFILE%\.claude` on Windows. If you've set `CLAUDE_CONFIG_DIR`, it uses that instead.
-- Adds a `statusLine` entry to `settings.json` in that folder. Your other settings stay as they are.
-- Saves a copy of your settings to `settings.json.bak` before changing anything.
-- Leaves a status line you already have alone, unless you pass `--force`.
+Every time Claude Code redraws the status line, it runs the command in your `settings.json` and sends it a JSON object on stdin. The script reads a few fields from it, prints one line with ANSI colors, and exits. It makes no network calls and writes nothing to disk. If the input is missing or broken, it prints nothing, so it can't break your session.
 
-To update, run the install command again.
+[`examples/sample-input.json`](examples/sample-input.json) shows the fields it reads.
 
-## Install by hand
+<details>
+<summary>Set it up by hand instead of using the installer</summary>
+
+<br>
 
 1. Copy `statusline-command.mjs` into your Claude config folder.
-2. Add a `statusLine` entry to `settings.json` in that folder.
+2. Add this to `settings.json` in that folder.
 
    On macOS and Linux:
 
@@ -124,58 +192,24 @@ To update, run the install command again.
 
 3. Restart Claude Code.
 
-## Customize
-
-Edit the installed copy: `~/.claude/statusline-command.mjs`, or `%USERPROFILE%\.claude\statusline-command.mjs` on Windows. The settings are at the top:
-
-```js
-const BAR_WIDTH = 10;  // number of cells in the context bar
-const WARN_AT = 70;    // % at which a value turns yellow
-const DANGER_AT = 90;  // % at which a value turns red
-
-const COLORS = { model: "\x1b[36m", tokens: "\x1b[90m", ok: "\x1b[32m", ... };
-```
-
-To hide a segment or change the order, edit `render()` just below them. Save, and the next redraw picks up your changes.
-
-Running the installer again replaces your edited copy with the original, so keep your own version somewhere else if you plan to update.
-
-## Troubleshooting
-
-**Nothing shows up.** Run the installed script by hand with some test input:
-
-```bash
-# macOS and Linux
-echo '{"model":{"display_name":"Test"}}' | node ~/.claude/statusline-command.mjs
-```
-
-```powershell
-# Windows (PowerShell)
-'{"model":{"display_name":"Test"}}' | node "$env:USERPROFILE\.claude\statusline-command.mjs"
-```
-
-You should see `Test` printed in cyan. If `node` isn't found, install Node.js. If it works here but not in Claude Code, check that no other settings file sets its own `statusLine`, such as `.claude/settings.json` or `.claude/settings.local.json` in your project.
-
-**`Could not read settings.json`.** The file has a JSON error, often a trailing comma or a comment. Fix it and run the installer again.
-
-**It still shows your old status line.** You already had one, and the installer doesn't replace it unless you ask. Run it again with `--force` (see [Installer options](#installer-options)).
-
-**The bar looks like boxes or question marks.** Your terminal font is missing the `█` and `░` characters. Switch to a font that has them, such as any [Nerd Font](https://www.nerdfonts.com), Cascadia Code or JetBrains Mono.
-
-## How it works
-
-Every time Claude Code redraws the status line, it runs the command in `settings.json` and sends it a JSON object on stdin. The script picks out a few fields, prints one line with ANSI colors, and exits. It makes no network calls and writes nothing to disk. If the input is missing or broken, it prints nothing, so it can't break your session.
-
-[`examples/sample-input.json`](examples/sample-input.json) shows the fields it reads.
+</details>
 
 ## Development
 
+| File | What it is |
+|---|---|
+| `statusline-command.mjs` | The status line itself |
+| `install.mjs` | The installer, the same on every OS |
+| `install.sh`, `install.ps1` | The one-line installers. They download the two files above and run `install.mjs`. |
+| `test/statusline.test.mjs` | Tests for the status line and the installer |
+| `examples/sample-input.json` | Example of the JSON Claude Code sends |
+
 ```bash
 npm test          # run the tests
-npm run preview   # render the sample input
+npm run preview   # render the sample input in your terminal
 ```
 
-The tests run the real script and installer against a temporary config folder, so they never touch your own settings. CI runs them on Linux and Windows, and also runs the one-line installers with bash, PowerShell 7 and Windows PowerShell 5.1. Run `npm test` yourself to check macOS.
+The tests run the real script and installer against a temporary config folder, so they never touch your own settings. On every push, CI runs them on Linux and Windows. It also runs the one-line installers with bash, PowerShell 7 and Windows PowerShell 5.1, and runs the installed command through CMD and Git Bash. macOS isn't in CI, so run `npm test` yourself to check it.
 
 ## License
 

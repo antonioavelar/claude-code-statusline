@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="150" viewBox="0 0 720 150" role="img" aria-label="Three example status lines: green at 22% context, yellow at 76%, red at 93%">
+  <style>
+    text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 15px; fill: #d4d4d4; }
+    .model { fill: #6cc4cf; }
+    .ok { fill: #7ccf9c; }
+    .warn { fill: #e8c36a; }
+    .danger { fill: #f07178; }
+    .dim { fill: #8b8b8b; }
+    .note { fill: #7a7a7a; font-size: 13px; }
+  </style>
+  <rect width="720" height="150" rx="10" fill="#1e1f22"/>
+  <circle cx="22" cy="20" r="6" fill="#ff5f57"/>
+  <circle cx="42" cy="20" r="6" fill="#febc2e"/>
+  <circle cx="62" cy="20" r="6" fill="#28c840"/>
+
+  <text x="24" y="66" xml:space="preserve"><tspan class="model">Opus 4.6</tspan> [<tspan class="ok">██░░░░░░░░</tspan> 22%] <tspan class="dim">45.0k tkns</tspan> [<tspan class="ok">5h:24%</tspan> <tspan class="ok">7d:36%</tspan>]</text>
+  <text x="24" y="96" xml:space="preserve"><tspan class="model">Opus 4.6</tspan> [<tspan class="warn">████████░░</tspan> 76%] <tspan class="dim">151.2k tkns</tspan> [<tspan class="warn">5h:72%</tspan> <tspan class="ok">7d:41%</tspan>]</text>
+  <text x="24" y="126" xml:space="preserve"><tspan class="model">Opus 4.6</tspan> [<tspan class="danger">█████████░</tspan> 93%] <tspan class="dim">1.2M tkns</tspan> [<tspan class="danger">5h:95%</tspan> <tspan class="warn">7d:88%</tspan>]</text>
+
+  <text class="note" x="696" y="66" text-anchor="end">plenty of room</text>
+  <text class="note" x="696" y="96" text-anchor="end">getting close</text>
+  <text class="note" x="696" y="126" text-anchor="end">almost at a limit</text>
+</svg>
