@@ -1,0 +1,14 @@
+{
+  "name": "claude-code-statusline",
+  "version": "1.0.0",
+  "description": "Status line for Claude Code: model, context usage, tokens and rate limits",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/statusline.test.mjs",
+    "preview": "node statusline-command.mjs < examples/sample-input.json"
+  }
+}

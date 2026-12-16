@@ -1,16 +1,24 @@
 #!/usr/bin/env node
 //
-// Cross-platform installer for the Claude Code status line.
-//
-//   node install.mjs              install (keeps an existing statusLine untouched)
-//   node install.mjs --force      install and replace an existing statusLine
-//   node install.mjs --uninstall  remove the script and the statusLine setting
+// Installer for the Claude Code status line. Works on macOS, Linux and Windows.
+// Run `node install.mjs --help` for options.
 //
 
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+const HELP = `
+Usage: node install.mjs [option]
+
+  (no option)    Install. Leaves a status line you already have untouched.
+  --force        Install, replacing a status line you already have.
+  --uninstall    Remove the script and its statusLine setting.
+  --help         Show this help.
+
+Installs into $CLAUDE_CONFIG_DIR if set, otherwise ~/.claude.
+`;
 
 const SCRIPT_NAME = "statusline-command.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -21,13 +29,10 @@ const target = path.join(claudeDir, SCRIPT_NAME);
 // Forward slashes work in cmd, PowerShell and Git Bash alike.
 const command = `node "${target.split(path.sep).join("/")}"`;
 
-const args = process.argv.slice(2);
-const force = args.includes("--force");
-const uninstall = args.includes("--uninstall");
-
 const c = {
   green: (s) => `\x1b[32m${s}\x1b[0m`,
   yellow: (s) => `\x1b[33m${s}\x1b[0m`,
+  red: (s) => `\x1b[31m${s}\x1b[0m`,
   cyan: (s) => `\x1b[36m${s}\x1b[0m`,
   dim: (s) => `\x1b[90m${s}\x1b[0m`,
 };
@@ -35,15 +40,19 @@ const ok = (msg) => console.log(`  ${c.green("✓")} ${msg}`);
 const warn = (msg) => console.log(`  ${c.yellow("!")} ${msg}`);
 const skip = (msg) => console.log(`  ${c.dim("–")} ${msg}`);
 
+function fail(msg, hint) {
+  console.error(`\n  ${c.red("✗")} ${msg}`);
+  if (hint) console.error(`    ${hint}`);
+  console.error("");
+  process.exit(1);
+}
+
 function readSettings() {
   if (!fs.existsSync(settingsPath)) return {};
-  const raw = fs.readFileSync(settingsPath, "utf8");
   try {
-    return JSON.parse(raw);
+    return JSON.parse(fs.readFileSync(settingsPath, "utf8"));
   } catch {
-    console.error(`\n  ${c.yellow("Could not parse")} ${settingsPath}`);
-    console.error("  Fix the JSON (or remove comments) and run again.\n");
-    process.exit(1);
+    fail(`Could not read ${settingsPath}`, "Fix the JSON in that file (comments aren't allowed) and run again.");
   }
 }
 
@@ -58,19 +67,26 @@ function isOurs(statusLine) {
   return typeof statusLine?.command === "string" && statusLine.command.includes(SCRIPT_NAME);
 }
 
-function install() {
-  console.log(`\n${c.cyan("Claude Code Status Line")} — installer\n`);
+function install(force) {
+  console.log(`\n${c.cyan("Claude Code Status Line")} — install\n`);
+
+  // Read settings first, so a broken settings.json stops us before any change.
+  const settings = readSettings();
 
   fs.mkdirSync(claudeDir, { recursive: true });
   fs.copyFileSync(path.join(here, SCRIPT_NAME), target);
   ok(`Copied ${SCRIPT_NAME} to ${c.dim(claudeDir)}`);
 
-  const settings = readSettings();
   const existing = settings.statusLine;
-
   if (existing && !isOurs(existing) && !force) {
-    warn("You already have a different statusLine in settings.json — left it alone.");
-    console.log(`    ${c.dim("Run again with --force to replace it (a .bak copy is kept).")}`);
+    warn("You already have a different status line, so settings.json was left alone.");
+    console.log(`    ${c.dim("Run again with --force to replace it (your settings are backed up to settings.json.bak).")}`);
+    console.log("");
+    return;
+  }
+
+  if (existing?.command === command && existing?.type === "command") {
+    ok("statusLine already set");
   } else {
     settings.statusLine = { type: "command", command };
     writeSettings(settings);
@@ -80,26 +96,43 @@ function install() {
   console.log(`\n  ${c.green("Done!")} Restart Claude Code to see it.\n`);
 }
 
-function remove() {
+function uninstall() {
   console.log(`\n${c.cyan("Claude Code Status Line")} — uninstall\n`);
+
+  const settings = readSettings();
 
   if (fs.existsSync(target)) {
     fs.rmSync(target);
     ok(`Removed ${SCRIPT_NAME}`);
   } else {
-    skip(`${SCRIPT_NAME} not found`);
+    skip(`${SCRIPT_NAME} was not installed`);
   }
 
-  const settings = readSettings();
   if (isOurs(settings.statusLine)) {
     delete settings.statusLine;
     writeSettings(settings);
     ok("Removed statusLine from settings.json");
+  } else if (settings.statusLine) {
+    skip("Your statusLine points to a different script, so it was left alone");
   } else {
-    skip("statusLine is not ours — left it alone");
+    skip("No statusLine in settings.json");
   }
 
   console.log(`\n  ${c.green("Done!")} Restart Claude Code to apply.\n`);
 }
 
-uninstall ? remove() : install();
+const args = process.argv.slice(2);
+const known = ["--force", "--uninstall", "--help", "-h"];
+const unknown = args.filter((a) => !known.includes(a));
+
+if (args.includes("--help") || args.includes("-h")) {
+  console.log(HELP);
+} else if (unknown.length) {
+  console.error(`\n  ${c.red("✗")} Unknown option: ${unknown.join(" ")}`);
+  console.log(HELP);
+  process.exit(1);
+} else if (args.includes("--uninstall")) {
+  uninstall();
+} else {
+  install(args.includes("--force"));
+}
